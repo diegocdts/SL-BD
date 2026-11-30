@@ -1,4 +1,4 @@
-#1,1e-5,16,/home/data/SEAM_Model_Vpsalt_inline_2000_40,IN_FINAL.sgy,IMG_FINAL.sgy,RFLT.sgy,IMG_Ideal.sgy,Pseudo_Hessian_IN.sgy,Pseudo_Hessian_IMG.sgy
-#10000,1e-5,64,/home/data/SEAM_Model_Vpsalt_inline_2000_40,IN_FINAL.sgy,IMG_FINAL.sgy,RFLT.sgy,IMG_Ideal.sgy,Pseudo_Hessian_IN.sgy,Pseudo_Hessian_IMG.sgy
-#10000,1e-5,96,/home/data/SEAM_Model_Vpsalt_inline_2000_40,IN_FINAL.sgy,IMG_FINAL.sgy,RFLT.sgy,IMG_Ideal.sgy,Pseudo_Hessian_IN.sgy,Pseudo_Hessian_IMG.sgy
-#10000,1e-5,128,/home/data/SEAM_Model_Vpsalt_inline_2000_40,IN_FINAL.sgy,IMG_FINAL.sgy,RFLT.sgy,IMG_Ideal.sgy,Pseudo_Hessian_IN.sgy,Pseudo_Hessian_IMG.sgy
+#1,1e-5,16,/home/data/SEAM_Model_Vpsalt_inline_2000_40,IN_FINAL.sgy,IMG_FINAL.sgy,RFLT.sgy,IMG_Ideal.sgy,Pseudo_Hessian_IN.bin,Pseudo_Hessian_IMG.bin
+#10000,1e-5,64,/home/data/SEAM_Model_Vpsalt_inline_2000_40,IN_FINAL.sgy,IMG_FINAL.sgy,RFLT.sgy,IMG_Ideal.sgy,Pseudo_Hessian_IN.bin,Pseudo_Hessian_IMG.bin
+#10000,1e-5,96,/home/data/SEAM_Model_Vpsalt_inline_2000_40,IN_FINAL.sgy,IMG_FINAL.sgy,RFLT.sgy,IMG_Ideal.sgy,Pseudo_Hessian_IN.bin,Pseudo_Hessian_IMG.bin
+#10000,1e-5,128,/home/data/SEAM_Model_Vpsalt_inline_2000_40,IN_FINAL.sgy,IMG_FINAL.sgy,RFLT.sgy,IMG_Ideal.sgy,Pseudo_Hessian_IN.bin,Pseudo_Hessian_IMG.bin
