@@ -27,7 +27,7 @@ from wavelet_estimation import estimate_zero_phase_wavelet
 from losses import relative_sparsity_mu
 from model import SSLBD
 from visualization import plot_wavelets
-from load import load_data, norm_data
+from load import load_data, norm_data, zScore
 
 
 def train_ssl_bd(
@@ -158,7 +158,7 @@ def call_train(epochs, lr, base_channels, train_y_path, train_x_path, hess_path,
     print(f'X: Shape: {ground_truth.shape}  - min: {ground_truth.min():.4f}    - max: {ground_truth.max():.4f}   - Path: {train_x_path}')
 
     seismic_data = norm_data(seismic_data, hess_data)
-    ground_truth = norm_data(ground_truth, hess_data)
+    ground_truth = zScore(ground_truth, hess_data)
 
     train_ssl_bd(seismic_data=seismic_data, 
                 ground_truth=ground_truth, 
