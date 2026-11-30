@@ -36,7 +36,7 @@ def normalization_by_hessian(out, hessian, inv):
 
 def zScore(data, mean = None, std = None, n_std = 3):
     mean = np.mean(data) if mean is None else mean
-    std = np.std(data) if mean is None else std
+    std = np.std(data) if std is None else std
     return (data) / (std * n_std)
 
 
