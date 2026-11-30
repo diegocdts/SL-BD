@@ -111,7 +111,7 @@ def call_test(base_channels,
     seismic_data = load_data(data_path=test_y_path)
     print(f'Y: Shape: {seismic_data.shape}  - min: {seismic_data.min():.4f}    - max: {seismic_data.max():.4f}  - Path: {test_y_path}')
 
-    hess_data = load_data(data_path=hess_path)
+    hess_data = load_data(data_path=hess_path, n_traces=1696, n_shots=8832)
     print(f'H: Shape: {hess_data.shape}  - min: {hess_data.min():.4f}    - max: {hess_data.max():.4f}  - Path: {hess_path}')
 
     if test_x_path is not None:
