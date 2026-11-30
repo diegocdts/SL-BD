@@ -152,7 +152,7 @@ def call_train(epochs, lr, base_channels, train_y_path, train_x_path, hess_path,
     print(f'Y: Shape: {seismic_data.shape}  - min: {seismic_data.min():.4f}    - max: {seismic_data.max():.4f}  - Path: {train_y_path}')
 
     hess_data = load_data(data_path=hess_path)
-    print(f'Y: Shape: {hess_data.shape}  - min: {hess_data.min():.4f}    - max: {hess_data.max():.4f}  - Path: {hess_path}')
+    print(f'H: Shape: {hess_data.shape}  - min: {hess_data.min():.4f}    - max: {hess_data.max():.4f}  - Path: {hess_path}')
 
     ground_truth = load_data(data_path=train_x_path)
     print(f'X: Shape: {ground_truth.shape}  - min: {ground_truth.min():.4f}    - max: {ground_truth.max():.4f}   - Path: {train_x_path}')
