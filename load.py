@@ -45,7 +45,7 @@ def load_data(data_path: str, n_traces = None, n_shots = None):
         data = np.load(data_path).astype("float32")
     elif '.bin' in data_path:
         assert n_traces is not None or n_shots is not None, 'n_traces and n_shots must be informed'
-        arr = np.fromfile(data_path, dtype=np.float32).reshape(n_traces, n_shots)
+        arr = np.fromfile(data_path, dtype=np.float32).reshape(n_shots, n_traces).T
         data = arr.astype(np.float64)
     else:
         with segyio.open(data_path, ignore_geometry=False) as file:
