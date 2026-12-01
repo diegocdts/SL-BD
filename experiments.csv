@@ -1,4 +1,4 @@
-1,1e-5,16,/home/data/SEAM_Model_Vpsalt_inline_2000_40,c_MASK.bin,IN_FINAL.bin,IMG_FINAL.bin,RFLT.bin,IMG_Ideal.bin,1696,8832
-#10000,1e-5,64,/home/data/SEAM_Model_Vpsalt_inline_2000_40,c_MASK.bin,IN_FINAL.bin,IMG_FINAL.bin,RFLT.bin,IMG_Ideal.bin,1696,8832
-#10000,1e-5,96,/home/data/SEAM_Model_Vpsalt_inline_2000_40,c_MASK.bin,IN_FINAL.bin,IMG_FINAL.bin,RFLT.bin,IMG_Ideal.bin,1696,8832
-#10000,1e-5,128,/home/data/SEAM_Model_Vpsalt_inline_2000_40,c_MASK.bin,IN_FINAL.bin,IMG_FINAL.bin,RFLT.bin,IMG_Ideal.bin,1696,8832
+1,1e-5,16,/home/data/SEAM_Model_Vpsalt_inline_2000_40,c_MASK.bin,IN_FINAL.bin,IMG_FINAL.bin,RFLT.bin,IMG_Ideal.bin,8832,1696
+#10000,1e-5,64,/home/data/SEAM_Model_Vpsalt_inline_2000_40,c_MASK.bin,IN_FINAL.bin,IMG_FINAL.bin,RFLT.bin,IMG_Ideal.bin,8832,1696
+#10000,1e-5,96,/home/data/SEAM_Model_Vpsalt_inline_2000_40,c_MASK.bin,IN_FINAL.bin,IMG_FINAL.bin,RFLT.bin,IMG_Ideal.bin,8832,1696
+#10000,1e-5,128,/home/data/SEAM_Model_Vpsalt_inline_2000_40,c_MASK.bin,IN_FINAL.bin,IMG_FINAL.bin,RFLT.bin,IMG_Ideal.bin,8832,1696

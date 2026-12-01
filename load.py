@@ -42,7 +42,7 @@ def zScore(data, mean = None, std = None, n_std = 3):
 
 def load_data(data_path: str, n_traces = None, n_shots = None):
     assert n_traces is not None or n_shots is not None, 'n_traces and n_shots must be informed'
-    arr = np.fromfile(data_path, dtype=np.float32).reshape(n_shots, n_traces).T
+    arr = np.fromfile(data_path, dtype=np.float32).reshape(n_traces, n_shots).T
     data = arr.astype(np.float64)
 
     return data

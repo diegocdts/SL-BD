@@ -4,7 +4,7 @@ import torch
 from pathlib import Path
 from model import SSLBD
 from visualization import plot_comparison
-from load import load_data
+from load import load_data, zScore
 from wavelet_estimation import estimate_zero_phase_wavelet
 from losses import relative_sparsity_mu
 from scores import export_metrics_csv
@@ -125,8 +125,8 @@ def call_test(base_channels,
     seismic_data = seismic_data * mask
     ground_truth = ground_truth * mask
 
-    seismic_data = seismic_data[200:532,3500:4900]
-    ground_truth = ground_truth[200:532,3500:4900]
+    seismic_data = zScore(seismic_data[200:532,3500:4900])
+    ground_truth = zScore(ground_truth[200:532,3500:4900])
     
     if reversed_polarity:
         seismic_data = -seismic_data
