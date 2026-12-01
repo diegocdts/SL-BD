@@ -145,15 +145,24 @@ def train_ssl_bd(
     plot_wavelets(wavelets_dir, title=wavelet_title)
 
 
-def call_train(epochs, lr, base_channels, train_y_path, train_x_path, result_dir, wavelet_title):
+def call_train(epochs, lr, base_channels, result_dir, n_traces, n_shots, mask_path, train_y_path, train_x_path, wavelet_title):
     print(f'TRAINING: Epochs: {epochs} - lr: {lr} - Base Channels: {base_channels}')
 
-    seismic_data = load_data(data_path=train_y_path)
+    seismic_data = load_data(train_y_path, n_traces, n_shots)
     print(f'Y: Shape: {seismic_data.shape}  - min: {seismic_data.min():.4f}    - max: {seismic_data.max():.4f}  - Path: {train_y_path}')
 
-    ground_truth = load_data(data_path=train_x_path)
+    ground_truth = load_data(train_x_path, n_traces, n_shots)
     print(f'X: Shape: {ground_truth.shape}  - min: {ground_truth.min():.4f}    - max: {ground_truth.max():.4f}   - Path: {train_x_path}')
 
+    mask = load_data(mask_path, n_traces, n_shots)
+    print(f'M: Shape: {mask.shape}  - min: {mask.min():.4f}    - max: {mask.max():.4f}   - Path: {mask_path}')
+
+    seismic_data = seismic_data * mask
+    ground_truth = ground_truth * mask
+
+    seismic_data = seismic_data[200:532,3500:4900]
+    ground_truth = ground_truth[200:532,3500:4900]
+    
     train_ssl_bd(seismic_data=seismic_data, 
                 ground_truth=ground_truth, 
                 epochs=epochs, 

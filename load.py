@@ -41,18 +41,9 @@ def zScore(data, mean = None, std = None, n_std = 3):
 
 
 def load_data(data_path: str, n_traces = None, n_shots = None):
-    if '.npy' in data_path:
-        data = np.load(data_path).astype("float32")
-    elif '.bin' in data_path:
-        assert n_traces is not None or n_shots is not None, 'n_traces and n_shots must be informed'
-        arr = np.fromfile(data_path, dtype=np.float32).reshape(n_shots, n_traces).T
-        data = arr.astype(np.float64)
-    else:
-        with segyio.open(data_path, ignore_geometry=False) as file:
-            data = file.iline[1]
-    data = data[200:532,3500:4900]
-    data = data if data.ndim == 2 else data[0]
-    data = data.reshape(data.shape[-2], data.shape[-1])
+    assert n_traces is not None or n_shots is not None, 'n_traces and n_shots must be informed'
+    arr = np.fromfile(data_path, dtype=np.float32).reshape(n_shots, n_traces).T
+    data = arr.astype(np.float64)
 
     return data
 

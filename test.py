@@ -99,6 +99,9 @@ def test_ssl_bd(
 
 def call_test(base_channels, 
               result_dir, 
+              n_traces, 
+              n_shots,
+              mask_path,
               test_y_path, 
               test_x_path = None,
               reversed_polarity = False):
@@ -107,15 +110,24 @@ def call_test(base_channels,
 
     print(f'TESTING')
 
-    seismic_data = load_data(data_path=test_y_path)
+    seismic_data = load_data(test_y_path, n_traces, n_shots)
     print(f'Y: Shape: {seismic_data.shape}  - min: {seismic_data.min():.4f}    - max: {seismic_data.max():.4f}  - Path: {test_y_path}')
 
     if test_x_path is not None:
-        ground_truth = load_data(data_path=test_x_path)
+        ground_truth = load_data(test_x_path, n_traces, n_shots)
         print(f'X: Shape: {ground_truth.shape}  - min: {ground_truth.min():.4f}    - max: {ground_truth.max():.4f}   - Path: {test_x_path}')
     else:
         ground_truth = None
 
+    mask = load_data(mask_path, n_traces, n_shots)
+    print(f'M: Shape: {mask.shape}  - min: {mask.min():.4f}    - max: {mask.max():.4f}   - Path: {mask_path}')
+
+    seismic_data = seismic_data * mask
+    ground_truth = ground_truth * mask
+
+    seismic_data = seismic_data[200:532,3500:4900]
+    ground_truth = ground_truth[200:532,3500:4900]
+    
     if reversed_polarity:
         seismic_data = -seismic_data
 
