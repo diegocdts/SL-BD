@@ -99,33 +99,29 @@ def test_ssl_bd(
     return prediction
 
 
-def call_test(base_channels, result_dir, 
-              n_traces, n_shots,
-              mask_path, test_y_path, test_x_path, test_hess_path,
-              shift,
-              reversed_polarity = False):
+def call_test(configs, results_dir, reversed_polarity = False):
     
-    test_dir = f'{result_dir}/test_{Path(test_y_path).stem}' if reversed_polarity is False else f'{result_dir}/test_{Path(test_y_path).stem}_RP'
+    test_dir = f'{results_dir}/test_{Path(configs.test_y_path).stem}' if reversed_polarity is False else f'{results_dir}/test_{Path(configs.test_y_path).stem}_RP'
     os.makedirs(test_dir, exist_ok=True)
 
     print(f'TESTING')
 
-    seismic_data = load_data(test_y_path, n_traces, n_shots)
-    print(f'Y: Shape: {seismic_data.shape}  - min: {seismic_data.min():.4f}    - max: {seismic_data.max():.4f}  - Path: {test_y_path}')
+    seismic_data = load_data(configs.test_y_path, configs.n_traces, configs.n_shots)
+    print(f'Y: Shape: {seismic_data.shape}  - min: {seismic_data.min():.4f}    - max: {seismic_data.max():.4f}  - Path: {configs.test_y_path}')
 
-    ground_truth = load_data(test_x_path, n_traces, n_shots)
-    print(f'X: Shape: {ground_truth.shape}  - min: {ground_truth.min():.4f}    - max: {ground_truth.max():.4f}   - Path: {test_x_path}')
+    ground_truth = load_data(configs.test_x_path, configs.n_traces, configs.n_shots)
+    print(f'X: Shape: {ground_truth.shape}  - min: {ground_truth.min():.4f}    - max: {ground_truth.max():.4f}   - Path: {configs.test_x_path}')
 
-    mask = load_data(mask_path, n_traces, n_shots)
-    print(f'M: Shape: {mask.shape}  - min: {mask.min():.4f}    - max: {mask.max():.4f}   - Path: {mask_path}')
+    mask = load_data(configs.mask_path, configs.n_traces, configs.n_shots)
+    print(f'M: Shape: {mask.shape}  - min: {mask.min():.4f}    - max: {mask.max():.4f}   - Path: {configs.mask_path}')
 
-    hess_data = load_data(test_hess_path, n_traces, n_shots)
-    print(f'H: Shape: {hess_data.shape}  - min: {hess_data.min():.4f}    - max: {hess_data.max():.4f}  - Path: {test_hess_path}')
+    hess_data = load_data(configs.test_hess_path, configs.n_traces, configs.n_shots)
+    print(f'H: Shape: {hess_data.shape}  - min: {hess_data.min():.4f}    - max: {hess_data.max():.4f}  - Path: {configs.test_hess_path}')
 
     seismic_data = seismic_data * mask
     ground_truth = ground_truth * mask
 
-    seismic_data = norm_data(seismic_data[200:532,3500:4900], hess_data[200:532,3500:4900], shift)
+    seismic_data = norm_data(seismic_data[200:532,3500:4900], hess_data[200:532,3500:4900], configs.shift)
     ground_truth = zScore(ground_truth[200:532,3500:4900])
     
     if reversed_polarity:
@@ -133,8 +129,8 @@ def call_test(base_channels, result_dir,
 
     test_ssl_bd(seismic_data=seismic_data,
                 ground_truth=ground_truth, 
-                base_channels=base_channels, 
-                results_dir=result_dir, 
+                base_channels=configs.base_channels, 
+                results_dir=results_dir, 
                 test_dir=test_dir)    
 
     print('Fim do teste')

@@ -145,37 +145,33 @@ def train_ssl_bd(
     plot_wavelets(wavelets_dir, title=wavelet_title)
 
 
-def call_train(epochs, lr, base_channels, result_dir, 
-               n_traces, n_shots, 
-               mask_path, train_y_path, train_x_path, train_hess_path,
-               shift,
-               wavelet_title):
-    print(f'TRAINING: Epochs: {epochs} - lr: {lr} - Base Channels: {base_channels}')
+def call_train(configs, results_dir, wavelet_title):
+    print(f'TRAINING: Epochs: {configs.epochs} - lr: {configs.lr} - Base Channels: {configs.base_channels}')
 
-    seismic_data = load_data(train_y_path, n_traces, n_shots)
-    print(f'Y: Shape: {seismic_data.shape}  - min: {seismic_data.min():.4f}    - max: {seismic_data.max():.4f}  - Path: {train_y_path}')
+    seismic_data = load_data(configs.train_y_path, configs.n_traces, configs.n_shots)
+    print(f'Y: Shape: {seismic_data.shape}  - min: {seismic_data.min():.4f}    - max: {seismic_data.max():.4f}  - Path: {configs.train_y_path}')
 
-    ground_truth = load_data(train_x_path, n_traces, n_shots)
-    print(f'X: Shape: {ground_truth.shape}  - min: {ground_truth.min():.4f}    - max: {ground_truth.max():.4f}   - Path: {train_x_path}')
+    ground_truth = load_data(configs.train_x_path, configs.n_traces, configs.n_shots)
+    print(f'X: Shape: {ground_truth.shape}  - min: {ground_truth.min():.4f}    - max: {ground_truth.max():.4f}   - Path: {configs.train_x_path}')
 
-    mask = load_data(mask_path, n_traces, n_shots)
-    print(f'M: Shape: {mask.shape}  - min: {mask.min():.4f}    - max: {mask.max():.4f}   - Path: {mask_path}')
+    mask = load_data(configs.mask_path, configs.n_traces, configs.n_shots)
+    print(f'M: Shape: {mask.shape}  - min: {mask.min():.4f}    - max: {mask.max():.4f}   - Path: {configs.mask_path}')
 
-    hess_data = load_data(train_hess_path, n_traces, n_shots)
-    print(f'H: Shape: {hess_data.shape}  - min: {hess_data.min():.4f}    - max: {hess_data.max():.4f}  - Path: {train_hess_path}')
+    hess_data = load_data(configs.train_hess_path, configs.n_traces, configs.n_shots)
+    print(f'H: Shape: {hess_data.shape}  - min: {hess_data.min():.4f}    - max: {hess_data.max():.4f}  - Path: {configs.train_hess_path}')
 
     seismic_data = seismic_data * mask
     ground_truth = ground_truth * mask
 
-    seismic_data = norm_data(seismic_data[200:532,3500:4900], hess_data[200:532,3500:4900], shift)
+    seismic_data = norm_data(seismic_data[200:532,3500:4900], hess_data[200:532,3500:4900], configs.shift)
     ground_truth = zScore(ground_truth[200:532,3500:4900])
     
     train_ssl_bd(seismic_data=seismic_data, 
                 ground_truth=ground_truth, 
-                epochs=epochs, 
-                lr=lr, 
-                base_channels=base_channels, 
-                results_dir=result_dir, 
+                epochs=configs.epochs, 
+                lr=configs.lr, 
+                base_channels=configs.base_channels, 
+                results_dir=results_dir, 
                 wavelet_title=wavelet_title)
 
     print('Fim do treino')
