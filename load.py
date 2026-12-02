@@ -48,8 +48,8 @@ def load_data(data_path: str, n_traces = None, n_shots = None):
     return data
 
 
-def norm_data(data, hess):
-    hessian = hessian_normalization(hess)
+def norm_data(data, hess, shift = 0):
+    hessian = hessian_normalization(hess) + shift
     sample = max_min_normalization(data)
     hsample = normalization_by_hessian(sample, hessian, True)
     final_sample = max_min_normalization(hsample)

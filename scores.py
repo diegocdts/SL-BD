@@ -1,7 +1,7 @@
 import numpy as np
 from skimage import metrics
 from sklearn.metrics import mean_squared_error
-from scipy.stats import entropy
+from scipy.stats import wasserstein_distance
 
 def SNR2(input, output, target):
        
@@ -24,50 +24,80 @@ def MSE(output, target):
     return mse
 
 def SSIM(output, target):
-    ssim = metrics.structural_similarity(target, output, data_range=1.0, channel_axis=-1)
-    return ssim
+    # Convert tensors to NumPy if needed
+    if hasattr(output, 'detach'):
+        output = output.detach().cpu().numpy()
+        if output.ndim == 4 and output.shape[1] == 1:  # If output is (N, 1, H, W), squeeze the channel dimension
+            output = np.squeeze(output, axis=1)
+    if hasattr(target, 'detach'):
+        target = target.detach().cpu().numpy()
+        if target.ndim == 4 and target.shape[1] == 1:  # If target is (N, 1, H, W), squeeze the channel dimension
+            target = np.squeeze(target, axis=1)
 
-def KL(output, target, bins=256, eps=1e-10):
-    output = np.asarray(output, dtype=np.float64)
-    target = np.asarray(target, dtype=np.float64)
+    # Use channel_axis for color images (H, W, C); use None for grayscale (H, W)
+    channel_axis = -1 if output.ndim == 3 else None
 
-    if output.shape != target.shape:
-        raise ValueError("As imagens devem possuir as mesmas dimensões.")
+    data_range = 2 #target.max() - target.min()
 
-    if output.ndim == 2:
-        output = output[..., np.newaxis]
-        target = target[..., np.newaxis]
+    return metrics.structural_similarity(
+        target, output,
+        data_range=data_range,
+        channel_axis=channel_axis,
+    )
 
-    if output.ndim != 3:
-        raise ValueError("Esperado formato HxW ou HxWxC.")
+def KL_Divergence(output, target):
+    """
+    KL(P || Q) a partir de histogramas normalizados.
 
-    kl_por_canal = []
+    p_samples, q_samples: arrays com os valores (ex: pixels, intensidades, amostras)
+    bins: número de bins do histograma
+    eps: suavização para evitar log(0) e divisão por zero
+    base: np.e para nats, 2 para bits
+    """
+    bins = 256
+    eps = 1e-10
+    base = np.e
+    
+    target = np.asarray(target, dtype=np.float64).ravel()
+    output = np.asarray(output, dtype=np.float64).ravel()
 
-    for c in range(target.shape[2]):
-        t = target[..., c].ravel()
-        o = output[..., c].ravel()
+    # Mesmos bins para as duas distribuições, senão a comparação não faz sentido
+    vmin = min(target.min(), output.min())
+    vmax = max(target.max(), output.max())
+    edges = np.linspace(vmin, vmax, bins + 1)
 
-        # Intervalo comum para ambas as imagens
-        vmin = min(t.min(), o.min())
-        vmax = max(t.max(), o.max())
+    # Histograma (contagens)
+    count_target, _ = np.histogram(target, bins=edges)
+    count_output, _ = np.histogram(output, bins=edges)
 
-        if vmin == vmax:
-            kl_por_canal.append(0.0)
-            continue
+    # Divide pelo número de registros -> distribuição de probabilidade
+    ct = count_target / target.size
+    co = count_output / output.size
 
-        hist_t, edges = np.histogram(t, bins=bins,
-                                     range=(vmin, vmax))
-        hist_o, _ = np.histogram(o, bins=edges)
+    # Suavização e renormalização
+    ct = ct + eps
+    co = co + eps
+    ct /= ct.sum()
+    co /= co.sum()
 
-        p = hist_t.astype(np.float64) + eps
-        q = hist_o.astype(np.float64) + eps
+    # KL(P || Q) = sum p * log(p / q)
+    kl = np.sum(ct * np.log(ct / co))
+    return kl / np.log(base) 
+    
+def Wasserstein_Distance(output, target):
+    return wasserstein_distance(target.ravel(), output.ravel())
 
-        p /= p.sum()
-        q /= q.sum()
 
-        kl_por_canal.append(entropy(p, q))
+def Pearson_Correlation(output, target):
+    # Flatten the arrays to 1D
+    output_flat = output.ravel()
+    target_flat = target.ravel()
 
-    return float(np.mean(kl_por_canal))
+    # Calculate the Pearson correlation coefficient
+    correlation_matrix = np.corrcoef(output_flat, target_flat)
+    pearson_correlation = correlation_matrix[0, 1]
+
+    return pearson_correlation
 
 def export_metrics_csv(input, output, results_dir, target=None):
 
@@ -75,16 +105,22 @@ def export_metrics_csv(input, output, results_dir, target=None):
         return None
 
     ssim = SSIM(output, target)
-    kl = KL(output, target)
+    kl = KL_Divergence(output, target)
+    wd = Wasserstein_Distance(output, target)
+    pc = Pearson_Correlation(output, target)
 
     metrics = np.array([
         ssim,
-        kl
+        kl,
+        wd,
+        pc
     ])
 
     headers = [
         "ssim",
-        "kl"
+        "kl",
+        "wd",
+        "pc"
     ]
 
     np.savetxt(
@@ -96,4 +132,4 @@ def export_metrics_csv(input, output, results_dir, target=None):
         comments=""
     )
 
-    return f'ssim: {ssim:.4f}, kl: {kl:.4f}'
+    return f'ssim: {ssim:.4f}, kl: {kl:.4f}\nwd: {wd:.4f}, pc: {pc:.4f}'

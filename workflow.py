@@ -30,30 +30,35 @@ for line in arr:
     test_hess_path = os.path.join(directory,line[10])
     n_traces = int(line[11])
     n_shots = int(line[12])
+    shift = int(line[13])
 
     dir_name = str(Path(train_y_path).parent.name)
 
-    result_dir = f'/home/src/results/{dir_name}_EP_{epochs}_LR_{lr}_BC_{base_channels}'
+    result_dir = f'/home/src/results/{dir_name}_EP_{epochs}_LR_{lr}_BC_{base_channels}_shift_{shift}'
     wavelet_title = f'{dir_name}_{base_channels}'
     os.makedirs(result_dir, exist_ok=True)
 
     call_train(epochs, lr, base_channels, result_dir, 
                n_traces, n_shots, 
                mask_path, train_y_path, train_x_path, train_hess_path, 
+               shift,
                wavelet_title)
     loss_paths.append(f'{result_dir}/loss_history.npy')
 
     call_test(base_channels, result_dir, 
               n_traces, n_shots, 
-              mask_path, train_y_path, train_x_path, train_hess_path)
+              mask_path, train_y_path, train_x_path, train_hess_path,
+              shift)
 
     if train_y_path != test_y_path:
         call_test(base_channels, result_dir, 
                   n_traces, n_shots, 
-                  mask_path, test_y_path, test_x_path, test_hess_path)
+                  mask_path, test_y_path, test_x_path, test_hess_path,
+                  shift)
         call_test(base_channels, result_dir, 
                   n_traces, n_shots, 
                   mask_path, test_y_path, test_x_path, test_hess_path,
+                  shift,
                   reversed_polarity=True)
 
 call_losses(loss_paths)

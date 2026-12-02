@@ -148,6 +148,7 @@ def train_ssl_bd(
 def call_train(epochs, lr, base_channels, result_dir, 
                n_traces, n_shots, 
                mask_path, train_y_path, train_x_path, train_hess_path,
+               shift,
                wavelet_title):
     print(f'TRAINING: Epochs: {epochs} - lr: {lr} - Base Channels: {base_channels}')
 
@@ -166,7 +167,7 @@ def call_train(epochs, lr, base_channels, result_dir,
     seismic_data = seismic_data * mask
     ground_truth = ground_truth * mask
 
-    seismic_data = norm_data(seismic_data[200:532,3500:4900], hess_data[200:532,3500:4900])
+    seismic_data = norm_data(seismic_data[200:532,3500:4900], hess_data[200:532,3500:4900], shift)
     ground_truth = zScore(ground_truth[200:532,3500:4900])
     
     train_ssl_bd(seismic_data=seismic_data, 
