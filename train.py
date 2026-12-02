@@ -27,7 +27,7 @@ from wavelet_estimation import estimate_zero_phase_wavelet
 from losses import relative_sparsity_mu
 from model import SSLBD
 from visualization import plot_wavelets
-from load import load_data, zScore
+from load import load_data, zScore, norm_data
 
 
 def train_ssl_bd(
@@ -145,7 +145,10 @@ def train_ssl_bd(
     plot_wavelets(wavelets_dir, title=wavelet_title)
 
 
-def call_train(epochs, lr, base_channels, result_dir, n_traces, n_shots, mask_path, train_y_path, train_x_path, wavelet_title):
+def call_train(epochs, lr, base_channels, result_dir, 
+               n_traces, n_shots, 
+               mask_path, train_y_path, train_x_path, train_hess_path,
+               wavelet_title):
     print(f'TRAINING: Epochs: {epochs} - lr: {lr} - Base Channels: {base_channels}')
 
     seismic_data = load_data(train_y_path, n_traces, n_shots)
@@ -157,10 +160,13 @@ def call_train(epochs, lr, base_channels, result_dir, n_traces, n_shots, mask_pa
     mask = load_data(mask_path, n_traces, n_shots)
     print(f'M: Shape: {mask.shape}  - min: {mask.min():.4f}    - max: {mask.max():.4f}   - Path: {mask_path}')
 
+    hess_data = load_data(train_hess_path, n_traces, n_shots)
+    print(f'H: Shape: {hess_data.shape}  - min: {hess_data.min():.4f}    - max: {hess_data.max():.4f}  - Path: {train_hess_path}')
+
     seismic_data = seismic_data * mask
     ground_truth = ground_truth * mask
 
-    seismic_data = zScore(seismic_data[200:532,3500:4900])
+    seismic_data = norm_data(seismic_data[200:532,3500:4900], hess_data[200:532,3500:4900])
     ground_truth = zScore(ground_truth[200:532,3500:4900])
     
     train_ssl_bd(seismic_data=seismic_data, 

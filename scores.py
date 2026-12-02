@@ -27,35 +27,46 @@ def SSIM(output, target):
     ssim = metrics.structural_similarity(target, output, data_range=1.0, channel_axis=-1)
     return ssim
 
-def KL(output, target, bins: int = 256, eps: float = 1e-10):
-    if target.ndim != output.ndim:
-        raise ValueError("As imagens 'target' e 'output' devem ter o mesmo número de dimensões.")
-    # Se for escala de cinza (2D), adiciona um eixo extra para tratar igual a colorida (HxWx1)
-    if target.ndim == 2:
-        target = target[:, :, np.newaxis]
-        output = output[:, :, np.newaxis]
+def KL(output, target, bins=256, eps=1e-10):
+    output = np.asarray(output, dtype=np.float64)
+    target = np.asarray(target, dtype=np.float64)
 
-    canais = target.shape[2]
+    if output.shape != target.shape:
+        raise ValueError("As imagens devem possuir as mesmas dimensões.")
+
+    if output.ndim == 2:
+        output = output[..., np.newaxis]
+        target = target[..., np.newaxis]
+
+    if output.ndim != 3:
+        raise ValueError("Esperado formato HxW ou HxWxC.")
+
     kl_por_canal = []
 
-    for c in range(canais):
-        # Extrai o histograma de cada canal
-        hist_target, _ = np.histogram(target[:, :, c], bins=bins, range=(0, 256))
-        hist_output, _ = np.histogram(output[:, :, c], bins=bins, range=(0, 256))
+    for c in range(target.shape[2]):
+        t = target[..., c].ravel()
+        o = output[..., c].ravel()
 
-        # Converte para distribuição de probabilidade e adiciona epsilon
-        p = (hist_target.astype(np.float64) / hist_target.sum()) + eps
-        q = (hist_output.astype(np.float64) / hist_output.sum()) + eps
+        # Intervalo comum para ambas as imagens
+        vmin = min(t.min(), o.min())
+        vmax = max(t.max(), o.max())
 
-        # Re-normaliza para garantir que a soma continue exatamente 1 após somar o eps
+        if vmin == vmax:
+            kl_por_canal.append(0.0)
+            continue
+
+        hist_t, edges = np.histogram(t, bins=bins,
+                                     range=(vmin, vmax))
+        hist_o, _ = np.histogram(o, bins=edges)
+
+        p = hist_t.astype(np.float64) + eps
+        q = hist_o.astype(np.float64) + eps
+
         p /= p.sum()
         q /= q.sum()
 
-        # Calcula D_KL(P || Q) usando scipy.stats.entropy
-        kl = entropy(p, q)
-        kl_por_canal.append(kl)
+        kl_por_canal.append(entropy(p, q))
 
-    # Retorna a média da divergência KL entre os canais
     return float(np.mean(kl_por_canal))
 
 def export_metrics_csv(input, output, results_dir, target=None):

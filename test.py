@@ -1,12 +1,14 @@
-import os
 import numpy as np
 import torch
+import os
+
 from pathlib import Path
-from model import SSLBD
-from visualization import plot_comparison
-from load import load_data, zScore
+
 from wavelet_estimation import estimate_zero_phase_wavelet
 from losses import relative_sparsity_mu
+from model import SSLBD
+from visualization import plot_comparison
+from load import load_data, zScore, norm_data
 from scores import export_metrics_csv
 
 
@@ -97,14 +99,11 @@ def test_ssl_bd(
     return prediction
 
 
-def call_test(base_channels, 
-              result_dir, 
-              n_traces, 
-              n_shots,
-              mask_path,
-              test_y_path, 
-              test_x_path = None,
+def call_test(base_channels, result_dir, 
+              n_traces, n_shots,
+              mask_path, test_y_path, test_x_path, test_hess_path,
               reversed_polarity = False):
+    
     test_dir = f'{result_dir}/test_{Path(test_y_path).stem}' if reversed_polarity is False else f'{result_dir}/test_{Path(test_y_path).stem}_RP'
     os.makedirs(test_dir, exist_ok=True)
 
@@ -122,10 +121,13 @@ def call_test(base_channels,
     mask = load_data(mask_path, n_traces, n_shots)
     print(f'M: Shape: {mask.shape}  - min: {mask.min():.4f}    - max: {mask.max():.4f}   - Path: {mask_path}')
 
+    hess_data = load_data(test_hess_path, n_traces, n_shots)
+    print(f'H: Shape: {hess_data.shape}  - min: {hess_data.min():.4f}    - max: {hess_data.max():.4f}  - Path: {test_hess_path}')
+
     seismic_data = seismic_data * mask
     ground_truth = ground_truth * mask
 
-    seismic_data = zScore(seismic_data[200:532,3500:4900])
+    seismic_data = norm_data(seismic_data[200:532,3500:4900], hess_data[200:532,3500:4900])
     ground_truth = zScore(ground_truth[200:532,3500:4900])
     
     if reversed_polarity:
